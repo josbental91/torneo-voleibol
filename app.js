@@ -3,17 +3,17 @@ const TEAMS={
  a1:"Los Titis",a2:"La Comarca",a3:"Resacones",a4:"Amigos Cádiz Vintage",
  b1:"Insert Name",b2:"El Gato Cósmico",b3:"Enemigos Cádiz",b4:"Quesitos Token",
  c1:"La Ganga",c2:"Sembraos",c3:"Club Voley-Playa Sancti-Petri",c4:"Villanos Cádiz",
- d1:"Viejas glorias",d2:"Estrellas",d3:"La Secta",d4:"Dolor Lumbar"};
-const GROUPS={A:["a1","a2","a3","a4"],B:["b1","b2","b3","b4"],C:["c1","c2","c3","c4"],D:["d1","d2","d3","d4"]};
+ d2:"Estrellas",d3:"La Secta",d4:"Dolor Lumbar"};
+const GROUPS={A:["a1","a2","a3","a4"],B:["b1","b2","b3","b4"],C:["c1","c2","c3","c4"],D:["d2","d3","d4"]};
 const GM=[
  ["g01","09:30",1,"A","a1","a2"],["g02","09:30",2,"B","b1","b2"],["g03","09:30",3,"C","c1","c2"],
- ["g04","09:45",1,"B","b3","b4"],["g05","09:45",2,"C","c3","c4"],["g06","09:45",3,"D","d1","d2"],
- ["g07","10:00",1,"A","a3","a4"],["g08","10:00",2,"B","b1","b3"],["g09","10:00",3,"D","d3","d4"],
- ["g10","10:15",1,"A","a1","a3"],["g11","10:15",2,"C","c1","c3"],["g12","10:15",3,"D","d1","d3"],
+ ["g04","09:45",1,"B","b3","b4"],["g05","09:45",2,"C","c3","c4"],["g06","09:45",3,"D","d2","d3"],
+ ["g07","10:00",1,"A","a3","a4"],["g08","10:00",2,"B","b1","b3"],["g09","10:00",3,"D","d2","d4"],
+ ["g10","10:15",1,"A","a1","a3"],["g11","10:15",2,"C","c1","c3"],["g12","10:15",3,"D","d3","d4"],
  ["g13","10:30",1,"A","a2","a4"],["g14","10:30",2,"B","b2","b4"],["g15","10:30",3,"C","c2","c4"],
- ["g16","10:45",1,"B","b1","b4"],["g17","10:45",2,"C","c1","c4"],["g18","10:45",3,"D","d2","d4"],
- ["g19","11:00",1,"A","a1","a4"],["g20","11:00",2,"B","b2","b3"],["g21","11:00",3,"D","d1","d4"],
- ["g22","11:15",1,"A","a2","a3"],["g23","11:15",2,"C","c2","c3"],["g24","11:15",3,"D","d2","d3"]
+ ["g16","10:45",1,"B","b1","b4"],["g17","10:45",2,"C","c1","c4"],["g18","10:45",3,"D","d2","d3"],
+ ["g19","11:00",1,"A","a1","a4"],["g20","11:00",2,"B","b2","b3"],["g21","11:00",3,"D","d3","d4"],
+ ["g22","11:15",1,"A","a2","a3"],["g23","11:15",2,"C","c2","c3"],["g24","11:15",3,"D","d2","d4"]
 ].map(x=>({id:x[0],time:x[1],court:x[2],group:x[3],h:x[4],a:x[5],ko:false}));
 const KO=[
  ["qo1","11:30",1,"oro","cuartos","Cuartos Oro 1",["pos","A",1],["pos","B",2]],
@@ -98,16 +98,18 @@ function table(g){
 }
 const groupDone=g=>GM.filter(m=>m.group===g).every(m=>res[m.id]);
 function seed(ref){
-  if(ref[0]==="pos"){const g=ref[1],p=ref[2];
+  if(ref[0]==="pos"){const g=ref[1],p=ref[2];if(p>GROUPS[g].length)return{name:"—",id:null,vac:true};
     if(!groupDone(g))return{name:p+".º "+g,id:null,prov:true};
     const r=table(g)[p-1];return{name:TEAMS[r.t],id:r.t}}
-  const m=BYID[ref[1]],r=res[ref[1]],gana=ref[0]==="win";
+  const m=BYID[ref[1]],r=res[ref[1]],gana=ref[0]==="win",sv=sides(m);if(sv.h.vac||sv.a.vac){if(sv.h.vac&&sv.a.vac)return{name:"—",id:null,vac:true};return gana?(sv.h.vac?sv.a:sv.h):{name:"—",id:null,vac:true}}
   const etq=(gana?"Ganador ":"Perdedor ")+m.label;
   if(!r||r.h===r.a)return{name:etq,id:null,prov:true};
   const s=sides(m),w=(r.h>r.a)===gana?s.h:s.a;
   return w.id?{name:w.name,id:w.id}:{name:etq,id:null,prov:true};
 }
 function sides(m){return m.ko?{h:seed(m.hRef),a:seed(m.aRef)}:{h:{name:TEAMS[m.h],id:m.h},a:{name:TEAMS[m.a],id:m.a}}}
+function wo(m){if(!m.ko)return false;const s=sides(m);return !!(s.h.vac||s.a.vac)}
+const pend=m=>!res[m.id]&&!wo(m);
 
 /* ---------- escritura ---------- */
 async function setRes(id,h,a){
@@ -128,7 +130,7 @@ function flash(t){const w=$("warn");w.innerHTML='<div class="banner">'+esc(t)+"<
 let editing=null;
 function matchHTML(m){
   const s=sides(m),r=res[m.id],hw=r&&r.h>r.a,aw=r&&r.a>r.h;
-  const label=m.ko?esc(m.label):esc(m.group);
+  const label=(m.ko?esc(m.label):esc(m.group))+(wo(m)?" · pasa sin jugar":"");
   let html='<div class="m '+(r?"played":"")+'">'+
     '<div class="pista">P'+m.court+"</div>"+
     (m.ko?"":'<div class="gchip">'+label+"</div>")+
@@ -137,7 +139,7 @@ function matchHTML(m){
       '<div class="n '+(hw?"win":"")+'"><span class="t">'+esc(s.h.name)+"</span><b>"+(r?r.h:"–")+"</b></div>"+
       '<div class="n '+(aw?"win":"")+'"><span class="t">'+esc(s.a.name)+"</span><b>"+(r?r.a:"–")+"</b></div>"+
     "</div>";
-  if(admin)html+='<button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button>";
+  if(admin&&!wo(m))html+='<button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button>";
   html+="</div>";
   if(admin&&editing===m.id){
     html+='<div class="editrow"><span class="lbl">'+esc(s.h.name)+" · "+esc(s.a.name)+"</span>"+
@@ -166,26 +168,25 @@ function reloj(){
   let i=0;for(let k=0;k<st.length;k++)if(now>=st[k])i=k;
   return{estado:"juego",i,min:Math.floor((now-st[i])/60000)};
 }
-const pendEn=t=>ALL.some(m=>m.time===t&&!res[m.id]);
 function slotCard(t,titulo,sub){
   return '<div class="card"><h2>'+titulo+" · "+t+"</h2>"+
     (sub?'<div class="slotsub">'+sub+"</div>":"")+
     ALL.filter(m=>m.time===t).sort((x,y)=>x.court-y.court).map(matchHTML).join("")+"</div>";
 }
 function vAhora(){
-  if(!ALL.some(m=>!res[m.id]))return '<div class="card"><h2>Torneo finalizado</h2><div class="empty">Todos los partidos tienen resultado. ¡Gracias por participar!</div></div>'+vPodio();
+  if(!ALL.some(pend))return '<div class="card"><h2>Torneo finalizado</h2><div class="empty">Todos los partidos tienen resultado. ¡Gracias por participar!</div></div>'+vPodio();
   const r=reloj();let h="";
   if(r.estado==="previa"||r.estado==="sin"){
     h+=slotCard(SLOTS[0],"Primera franja","El torneo empieza a las "+SLOTS[0]+".");
     if(SLOTS[1])h+=slotCard(SLOTS[1],"A continuación","");
   } else if(r.estado==="fin"){
-    const p=ALL.filter(m=>!res[m.id]);
+    const p=ALL.filter(pend);
     h+='<div class="card"><h2>Pendientes de anotar</h2><div class="slotsub">Horario terminado.</div>'+p.map(matchHTML).join("")+"</div>";
   } else {
     const t=SLOTS[r.i],sig=SLOTS[r.i+1];
     h+=slotCard(t,"Jugándose ahora",r.min<12?"Quedan "+(12-r.min)+" min de juego.":"Cambio de pista"+(sig?". La siguiente franja empieza a las "+sig+".":"."));
     if(sig)h+=slotCard(sig,"A continuación","");
-    const atras=ALL.filter(m=>!res[m.id]&&SLOTS.indexOf(m.time)<r.i);
+    const atras=ALL.filter(m=>pend(m)&&SLOTS.indexOf(m.time)<r.i);
     if(atras.length)h+='<div class="card"><h2>Pendientes de anotar</h2><div class="slotsub">Partidos de franjas anteriores sin resultado.</div>'+atras.map(matchHTML).join("")+"</div>";
   }
   const last=ALL.filter(m=>res[m.id]).slice(-3).reverse();
@@ -210,9 +211,9 @@ function vEquipo(){
         GROUPS[g].map(t=>'<button class="pickb" data-team="'+t+'">'+esc(TEAMS[t])+"</button>").join("")+"</div>").join("")+
       '<div class="legend">Se guarda en este móvil. Puedes cambiarlo cuando quieras.</div></div>';
   const t=myTeam,g=Object.keys(GROUPS).find(x=>GROUPS[x].includes(t));
-  const mine=teamMatches(t),next=mine.find(o=>!res[o.m.id]),row=table(g).find(r=>r.t===t);
+  const mine=teamMatches(t),next=mine.find(o=>pend(o.m)),row=table(g).find(r=>r.t===t);
   let h='<div class="card"><h2>'+esc(TEAMS[t])+"</h2>"+
-    '<div class="meh"><span>Grupo '+g+" · "+row.pos+".º · "+row.pts+" pts · "+row.pj+" de 3 jugados</span>"+
+    '<div class="meh"><span>Grupo '+g+" · "+row.pos+".º · "+row.pts+" pts · "+row.pj+" de "+GM.filter(x=>x.h===t||x.a===t).length+" jugados</span>"+
     '<button class="ghost" id="chgteam">Cambiar</button></div></div>';
   if(next){const o=next,riv=o.s.h.id===t?o.s.a.name:o.s.h.name;
     h+='<div class="card"><h2>Próximo partido</h2><div class="nextm">'+
@@ -242,16 +243,16 @@ function vClas(){
     h+="</tbody></table>";
     if(anyTie)h+='<div class="legend tiewarn">Hay un empate que no resuelven los criterios: se decide por sorteo. El organizador puede fijar el orden con ↑ ↓.</div>';
     if(manual[g]&&manual[g].length)h+='<div class="legend">Orden ajustado manualmente.'+(admin?' <button class="ord" data-clearord="'+g+'">Quitar</button>':"")+"</div>";
-    h+='<div class="legend">1.º y 2.º → Liga Oro · 3.º y 4.º → Liga Plata</div></div>'
+    h+='<div class="legend">1.º y 2.º → Liga Oro · '+(GROUPS[g].length>3?"3.\u00ba y 4.\u00ba":"3.\u00ba")+' → Liga Plata</div></div>'
     return h}).join("")+
     '<div class="banner">Victoria 3 puntos · Empate 2 · Derrota 1. Desempates: enfrentamiento directo, diferencia de puntos, puntos a favor y, si persiste, sorteo.</div>';
 }
 function tieHTML(m){
   const s=sides(m),r=res[m.id];
-  return '<div class="tie '+m.br+'"><div class="h">'+esc(m.label)+" · "+m.time+" · P"+m.court+"</div>"+
+  return '<div class="tie '+m.br+'"><div class="h">'+esc(m.label)+(wo(m)?" · pasa sin jugar":" · "+m.time+" · P"+m.court)+"</div>"+
     '<div class="r '+(r&&r.h>r.a?"win":"")+'"><span>'+esc(s.h.name)+"</span><b>"+(r?r.h:"")+"</b></div>"+
     '<div class="r '+(r&&r.a>r.h?"win":"")+'"><span>'+esc(s.a.name)+"</span><b>"+(r?r.a:"")+"</b></div>"+
-    (admin?'<div style="padding:6px 9px"><button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button></div>":"")+
+    (admin&&!wo(m)?'<div style="padding:6px 9px"><button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button></div>":"")+
     (admin&&editing===m.id?'<div class="editrow" style="padding-bottom:9px">'+
       '<input type="number" inputmode="numeric" min="0" id="in_h_'+m.id+'" value="'+(r?r.h:"")+'" aria-label="Puntos equipo 1">'+
       '<input type="number" inputmode="numeric" min="0" id="in_a_'+m.id+'" value="'+(r?r.a:"")+'" aria-label="Puntos equipo 2">'+
@@ -263,7 +264,7 @@ function vCuadro(){
   const b=br=>{
     const fases=[["cuartos","Cuartos"],["semis","Semifinales"],
       ["cruce",br==="oro"?"Cruce 5.\u00ba-8.\u00ba":"Cruce 13.\u00ba-16.\u00ba"],["puestos","Puestos en juego"]];
-    return '<div class="card"><h2>'+(br==="oro"?"Liga Oro · puestos 1 al 8":"Liga Plata · puestos 9 al 16")+"</h2><div class=br>"+
+    return '<div class="card"><h2>'+(br==="oro"?"Liga Oro · puestos 1 al 8":"Liga Plata · puestos 9 al 15")+"</h2><div class=br>"+
       fases.map(([f,t])=>{
         let ms=KO.filter(m=>m.br===br&&m.fase===f);
         if(!ms.length)return"";
@@ -278,7 +279,7 @@ function vCuadro(){
 function vPuestos(){
   const ms=KO.filter(m=>m.pr).sort((x,y)=>x.pr[0]-y.pr[0]);
   const filas=ms.map(m=>{
-    const r=res[m.id],s=sides(m);
+    const r=res[m.id],s=sides(m);if(wo(m)){const re=s.h.vac?s.a:s.h;return '<tr><td class=pos>'+m.pr[0]+'</td><td class=team>'+esc(re.name)+"</td></tr>"}
     if(r&&r.h!==r.a){
       const g=r.h>r.a?s.h:s.a,pd=r.h>r.a?s.a:s.h;
       return '<tr><td class=pos>'+m.pr[0]+'</td><td class=team>'+esc(g.name)+"</td></tr>"+
@@ -288,9 +289,9 @@ function vPuestos(){
     return '<tr><td class=pos>'+m.pr[0]+"-"+m.pr[1]+'</td><td class=team><span style="color:var(--muted)">'+dos+"</span>"+
            '<div class="pend">'+esc(m.label)+" · "+m.time+" · P"+m.court+"</div></td></tr>";
   });
-  const faltan=ms.filter(m=>!res[m.id]||res[m.id].h===res[m.id].a).length;
+  const faltan=ms.filter(m=>!wo(m)&&(!res[m.id]||res[m.id].h===res[m.id].a)).length;
   return '<div class="card"><h2>Clasificación final</h2><table class=cl><tbody>'+filas.join("")+"</tbody></table>"+
-    '<div class="legend">'+(faltan?"Quedan "+faltan+" partidos por jugar. Mientras no se juegan, los dos equipos que se disputan esos puestos aparecen juntos.":"Clasificación definitiva del 1 al 16.")+"</div></div>"+
+    '<div class="legend">'+(faltan?"Quedan "+faltan+" partidos por jugar. Mientras no se juegan, los dos equipos que se disputan esos puestos aparecen juntos.":"Clasificación definitiva del 1 al 15.")+"</div></div>"+
     (faltan?"":vPodio());
 }
 function vInfo(){
@@ -305,9 +306,9 @@ function vInfo(){
     "<li>Fase de grupos: victoria 3 puntos, empate 2 puntos para cada equipo, derrota 1 punto.</li>"+
     "<li>Desempates: enfrentamiento directo, diferencia de puntos a favor/en contra, mayor número de puntos anotados y, si persiste, sorteo.</li></ul>"+
     "<h3>Formato</h3><ul>"+
-    "<li>Todos los equipos juegan 6 partidos: 3 de la fase de grupos y 3 de eliminatorias.</li>"+
-    "<li>Nadie queda eliminado. Los 16 equipos pasan a cuadro: 1.\u00ba y 2.\u00ba de cada grupo a la Liga Oro y 3.\u00ba y 4.\u00ba a la Liga Plata.</li>"+
-    "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 16 equipos del 1 al 16.</li></ul>"+
+    "<li>Los equipos juegan entre 5 y 7 partidos, según el grupo y el cuadro.</li>"+
+    "<li>Nadie queda eliminado. Los 15 equipos pasan a cuadro: 1.\u00ba y 2.\u00ba de cada grupo a la Liga Oro y el resto a la Liga Plata.</li>"+"<li>El grupo D tiene 3 equipos y juega a doble vuelta: 4 partidos cada uno.</li>"+
+    "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 15 equipos del 1 al 15.</li>"+"<li>En la Liga Plata faltan 3 partidos por el equipo que no juega: tres equipos pasan de ronda sin jugar.</li></ul>"+
     "<h3>Horarios</h3><ul>"+
     "<li>Presentación e inscripción: 09:00. Calentamiento general: 09:20–09:30. Inicio: 09:30.</li>"+
     "<li>Final del torneo: 13:30.</li></ul>"+
