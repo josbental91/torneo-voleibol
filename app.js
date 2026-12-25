@@ -306,7 +306,7 @@ function vInfo(){
     "<li>Desempates: enfrentamiento directo, diferencia de puntos a favor/en contra, mayor número de puntos anotados y, si persiste, sorteo.</li></ul>"+
     "<h3>Formato</h3><ul>"+
     "<li>Todos los equipos juegan 6 partidos: 3 de la fase de grupos y 3 de eliminatorias.</li>"+
-    "<li>Nadie queda eliminado. Los 16 equipos pasan a cuadro: 1.\u00ba y 2.\u00ba de cada grupo al Liga Oro y 3.\u00ba y 4.\u00ba a la Liga Plata.</li>"+
+    "<li>Nadie queda eliminado. Los 16 equipos pasan a cuadro: 1.\u00ba y 2.\u00ba de cada grupo a la Liga Oro y 3.\u00ba y 4.\u00ba a la Liga Plata.</li>"+
     "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 16 equipos del 1 al 16.</li></ul>"+
     "<h3>Horarios</h3><ul>"+
     "<li>Presentación e inscripción: 09:00. Calentamiento general: 09:20–09:30. Inicio: 09:30.</li>"+
