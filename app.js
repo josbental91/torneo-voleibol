@@ -297,7 +297,7 @@ function vInfo(){
   return '<div class="card"><h2>Normativa</h2><div class="info">'+
     "<h3>Juego</h3><ul>"+
     "<li>12 minutos de juego + 3 minutos para el cambio de pista.</li>"+
-    "<li>Al sonar la señal se termina la jugada en curso; gana quien tenga más puntos y, en caso de empate, punto de oro.</li>"+
+    "<li>Al sonar la señal se termina la jugada en curso; gana quien tenga más puntos en ese momento.</li>"+
     "<li>Sin árbitros: un jugador del equipo que descanse llevará el marcador y comunicará el resultado a la organización al finalizar el partido.</li>"+
     "<li>Ante duda en una jugada, se señalará nulo. Se pide respeto, fair play y colaboración.</li>"+
     "<li>La organización resolverá cualquier incidencia.</li></ul>"+
