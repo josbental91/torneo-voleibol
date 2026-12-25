@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>sim</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
+<pre id="o">trabajando...</pre><script>
+const D=[{"id":"g01","h":11,"a":10},{"id":"g02","h":16,"a":15},{"id":"g03","h":15,"a":14},{"id":"g04","h":12,"a":12},{"id":"g05","h":9,"a":14},{"id":"g06","h":12,"a":16},{"id":"g07","h":15,"a":15},{"id":"g08","h":12,"a":15},{"id":"g09","h":9,"a":10},{"id":"g10","h":15,"a":14},{"id":"g11","h":11,"a":9},{"id":"g12","h":10,"a":13},{"id":"g13","h":17,"a":15},{"id":"g14","h":10,"a":16},{"id":"g15","h":10,"a":14},{"id":"g16","h":13,"a":11},{"id":"g17","h":16,"a":14},{"id":"g18","h":15,"a":10},{"id":"g19","h":11,"a":17},{"id":"g20","h":13,"a":17},{"id":"g21","h":14,"a":14},{"id":"g22","h":14,"a":16},{"id":"g23","h":13,"a":15},{"id":"g24","h":12,"a":11}];
+const sb=window.supabase.createClient("https://gmgcehtzwqkgsxnrwiwi.supabase.co","sb_publishable_Z1FwBUwtMTv2JNuJ-Z-vPg__Wjr-OhR");
+(async()=>{const o=document.getElementById("o");try{
+const t=new Date().toISOString();
+const{error}=await sb.from("torneo_resultados").upsert(D.map(x=>({id:x.id,h:x.h,a:x.a,updated_at:t})));
+if(error){o.textContent="ERROR: "+error.message;return}
+const{data,error:e2}=await sb.from("torneo_resultados").select("id");
+o.textContent=e2?("ERROR LECTURA: "+e2.message):("ESCRITO OK filas="+data.length);
+}catch(e){o.textContent="EXCEPCION: "+e.message}})();
+</script></body></html>
