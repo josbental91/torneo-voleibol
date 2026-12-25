@@ -233,7 +233,7 @@ function vClas(){
     if(manual[g]&&manual[g].length)h+='<div class="legend">Orden ajustado manualmente.'+(admin?' <button class="ord" data-clearord="'+g+'">Quitar</button>':"")+"</div>";
     h+='<div class="legend">1.º y 2.º → Torneo Oro · 3.º y 4.º → Liga Plata</div></div>'
     return h}).join("")+
-    '<div class="banner">Victoria 3 puntos · empate 2 · derrota 1. Desempates: enfrentamiento directo, diferencia de puntos, puntos a favor y, si persiste, sorteo.</div>';
+    '<div class="banner">Victoria 3 puntos · Empate 2 · Derrota 1. Desempates: enfrentamiento directo, diferencia de puntos, puntos a favor y, si persiste, sorteo.</div>';
 }
 function tieHTML(m){
   const s=sides(m),r=res[m.id];
