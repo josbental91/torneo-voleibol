@@ -33,6 +33,9 @@ const KO=[
 ].map(x=>({id:x[0],time:x[1],court:x[2],br:x[3],label:x[4],hRef:x[5],aRef:x[6],ko:true}));
 const ALL=[...GM,...KO];
 const BYID=Object.fromEntries(ALL.map(m=>[m.id,m]));
+const DIA="2026-12-26";
+const SLOTS=[...new Set(ALL.map(m=>m.time))];
+const DUR=15;
 const PIN="1234";
 const SUPABASE_URL="https://gmgcehtzwqkgsxnrwiwi.supabase.co";
 const SUPABASE_KEY="sb_publishable_Z1FwBUwtMTv2JNuJ-Z-vPg__Wjr-OhR";
@@ -143,12 +146,37 @@ function slotsHTML(list){
 }
 
 /* ---------- vistas ---------- */
+function slotStart(t){const p=t.split(":");const d=new Date(DIA+"T00:00:00");d.setHours(+p[0],+p[1],0,0);return d}
+function reloj(){
+  const now=new Date(),st=SLOTS.map(slotStart);
+  if(isNaN(st[0]))return{estado:"sin"};
+  if(now<st[0])return{estado:"previa"};
+  if(now>=new Date(st[st.length-1].getTime()+DUR*60000))return{estado:"fin"};
+  let i=0;for(let k=0;k<st.length;k++)if(now>=st[k])i=k;
+  return{estado:"juego",i,min:Math.floor((now-st[i])/60000)};
+}
+const pendEn=t=>ALL.some(m=>m.time===t&&!res[m.id]);
+function slotCard(t,titulo,sub){
+  return '<div class="card"><h2>'+titulo+" · "+t+"</h2>"+
+    (sub?'<div class="slotsub">'+sub+"</div>":"")+
+    ALL.filter(m=>m.time===t).sort((x,y)=>x.court-y.court).map(matchHTML).join("")+"</div>";
+}
 function vAhora(){
-  const pend=ALL.filter(m=>!res[m.id]);
-  if(!pend.length)return '<div class="card"><h2>Torneo finalizado</h2><div class="empty">Todos los partidos tienen resultado. ¡Gracias por participar!</div></div>'+vPodio();
-  const t1=pend[0].time,cur=ALL.filter(m=>m.time===t1),nextT=[...new Set(pend.map(m=>m.time))][1];
-  let h='<div class="card"><h2>Jugándose ahora · '+t1+"</h2>"+cur.sort((x,y)=>x.court-y.court).map(matchHTML).join("")+"</div>";
-  if(nextT)h+='<div class="card"><h2>A continuación · '+nextT+"</h2>"+ALL.filter(m=>m.time===nextT).sort((x,y)=>x.court-y.court).map(matchHTML).join("")+"</div>";
+  if(!ALL.some(m=>!res[m.id]))return '<div class="card"><h2>Torneo finalizado</h2><div class="empty">Todos los partidos tienen resultado. ¡Gracias por participar!</div></div>'+vPodio();
+  const r=reloj();let h="";
+  if(r.estado==="previa"||r.estado==="sin"){
+    h+=slotCard(SLOTS[0],"Primera franja","El torneo empieza a las "+SLOTS[0]+".");
+    if(SLOTS[1])h+=slotCard(SLOTS[1],"A continuación","");
+  } else if(r.estado==="fin"){
+    const p=ALL.filter(m=>!res[m.id]);
+    h+='<div class="card"><h2>Pendientes de anotar</h2><div class="slotsub">Horario terminado.</div>'+p.map(matchHTML).join("")+"</div>";
+  } else {
+    const t=SLOTS[r.i],sig=SLOTS[r.i+1];
+    h+=slotCard(t,"Jugándose ahora",r.min<12?"Quedan "+(12-r.min)+" min de juego.":"Cambio de pista"+(sig?". La siguiente franja empieza a las "+sig+".":"."));
+    if(sig)h+=slotCard(sig,"A continuación","");
+    const atras=ALL.filter(m=>!res[m.id]&&SLOTS.indexOf(m.time)<r.i);
+    if(atras.length)h+='<div class="card"><h2>Pendientes de anotar</h2><div class="slotsub">Partidos de franjas anteriores sin resultado.</div>'+atras.map(matchHTML).join("")+"</div>";
+  }
   const last=ALL.filter(m=>res[m.id]).slice(-3).reverse();
   if(last.length)h+='<div class="card"><h2>Últimos resultados</h2>'+last.map(matchHTML).join("")+"</div>";
   return h;
@@ -313,4 +341,5 @@ loadLocal();render();
       .on("postgres_changes",{event:"*",schema:"public",table:"torneo_ajustes"},()=>pull().catch(()=>{}))
       .subscribe()}catch(e){}
   setInterval(()=>{if(sb&&!editing)pull().catch(()=>{})},15000);
+  setInterval(()=>{if(!editing&&tab==="ahora")render()},30000);
 })();
