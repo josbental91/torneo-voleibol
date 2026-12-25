@@ -23,6 +23,7 @@ nav.tabs button.sel{color:var(--navy2);border-bottom-color:var(--navy2);font-wei
 .card>h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:#fff;background:var(--navy);padding:8px 12px;border-bottom:2px solid var(--gold)}
 .card>h3{font-size:13px;padding:9px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
 .slot{padding:4px 0 10px}
+.slotsub{font-size:12px;color:var(--muted);padding:8px 12px 2px;font-weight:600}
 .slottime{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;padding:10px 12px 4px}
 .m{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line)}
 .m:first-of-type{border-top:0}
