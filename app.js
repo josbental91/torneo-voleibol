@@ -193,7 +193,7 @@ function vAhora(){
   return h;
 }
 function vPodio(){
-  let h="";[["fo","Torneo Oro","oro"],["fp","Liga Plata","plata"]].forEach(([id,t])=>{
+  let h="";[["fo","Liga Oro","oro"],["fp","Liga Plata","plata"]].forEach(([id,t])=>{
     const r=res[id];if(!r||r.h===r.a)return;const s=sides(BYID[id]);
     h+='<div class="card"><h2>Campeón '+t+'</h2><div class="empty" style="font-size:18px;font-weight:700;color:var(--ink)">'+esc(r.h>r.a?s.h.name:s.a.name)+"</div></div>"});
   return h;
@@ -242,7 +242,7 @@ function vClas(){
     h+="</tbody></table>";
     if(anyTie)h+='<div class="legend tiewarn">Hay un empate que no resuelven los criterios: se decide por sorteo. El organizador puede fijar el orden con ↑ ↓.</div>';
     if(manual[g]&&manual[g].length)h+='<div class="legend">Orden ajustado manualmente.'+(admin?' <button class="ord" data-clearord="'+g+'">Quitar</button>':"")+"</div>";
-    h+='<div class="legend">1.º y 2.º → Torneo Oro · 3.º y 4.º → Liga Plata</div></div>'
+    h+='<div class="legend">1.º y 2.º → Liga Oro · 3.º y 4.º → Liga Plata</div></div>'
     return h}).join("")+
     '<div class="banner">Victoria 3 puntos · Empate 2 · Derrota 1. Desempates: enfrentamiento directo, diferencia de puntos, puntos a favor y, si persiste, sorteo.</div>';
 }
@@ -263,7 +263,7 @@ function vCuadro(){
   const b=br=>{
     const fases=[["cuartos","Cuartos"],["semis","Semifinales"],
       ["cruce",br==="oro"?"Cruce 5.\u00ba-8.\u00ba":"Cruce 13.\u00ba-16.\u00ba"],["puestos","Puestos en juego"]];
-    return '<div class="card"><h2>'+(br==="oro"?"Torneo Oro · puestos 1 al 8":"Liga Plata · puestos 9 al 16")+"</h2><div class=br>"+
+    return '<div class="card"><h2>'+(br==="oro"?"Liga Oro · puestos 1 al 8":"Liga Plata · puestos 9 al 16")+"</h2><div class=br>"+
       fases.map(([f,t])=>{
         let ms=KO.filter(m=>m.br===br&&m.fase===f);
         if(!ms.length)return"";
@@ -306,7 +306,7 @@ function vInfo(){
     "<li>Desempates: enfrentamiento directo, diferencia de puntos a favor/en contra, mayor número de puntos anotados y, si persiste, sorteo.</li></ul>"+
     "<h3>Formato</h3><ul>"+
     "<li>Todos los equipos juegan 6 partidos: 3 de la fase de grupos y 3 de eliminatorias.</li>"+
-    "<li>Nadie queda eliminado. Los 16 equipos pasan a cuadro: 1.\u00ba y 2.\u00ba de cada grupo al Torneo Oro y 3.\u00ba y 4.\u00ba a la Liga Plata.</li>"+
+    "<li>Nadie queda eliminado. Los 16 equipos pasan a cuadro: 1.\u00ba y 2.\u00ba de cada grupo al Liga Oro y 3.\u00ba y 4.\u00ba a la Liga Plata.</li>"+
     "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 16 equipos del 1 al 16.</li></ul>"+
     "<h3>Horarios</h3><ul>"+
     "<li>Presentación e inscripción: 09:00. Calentamiento general: 09:20–09:30. Inicio: 09:30.</li>"+
