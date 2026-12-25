@@ -16,21 +16,31 @@ const GM=[
  ["g22","11:15",1,"A","a2","a3"],["g23","11:15",2,"C","c2","c3"],["g24","11:15",3,"D","d2","d3"]
 ].map(x=>({id:x[0],time:x[1],court:x[2],group:x[3],h:x[4],a:x[5],ko:false}));
 const KO=[
- ["qo1","11:30",1,"oro","Cuartos Oro 1",["pos","A",1],["pos","B",2]],
- ["qo2","11:30",2,"oro","Cuartos Oro 2",["pos","B",1],["pos","A",2]],
- ["qp1","11:30",3,"plata","Cuartos Plata 1",["pos","A",3],["pos","B",4]],
- ["qo3","11:45",1,"oro","Cuartos Oro 3",["pos","C",1],["pos","D",2]],
- ["qo4","11:45",2,"oro","Cuartos Oro 4",["pos","D",1],["pos","C",2]],
- ["qp2","11:45",3,"plata","Cuartos Plata 2",["pos","B",3],["pos","A",4]],
- ["qp3","12:00",1,"plata","Cuartos Plata 3",["pos","C",3],["pos","D",4]],
- ["qp4","12:00",2,"plata","Cuartos Plata 4",["pos","D",3],["pos","C",4]],
- ["so1","12:15",1,"oro","Semifinal Oro 1",["win","qo1"],["win","qo3"]],
- ["sp1","12:15",2,"plata","Semifinal Plata 1",["win","qp1"],["win","qp3"]],
- ["so2","12:30",1,"oro","Semifinal Oro 2",["win","qo2"],["win","qo4"]],
- ["sp2","12:30",2,"plata","Semifinal Plata 2",["win","qp2"],["win","qp4"]],
- ["fo","12:45",1,"oro","FINAL ORO",["win","so1"],["win","so2"]],
- ["fp","12:45",2,"plata","FINAL PLATA",["win","sp1"],["win","sp2"]]
-].map(x=>({id:x[0],time:x[1],court:x[2],br:x[3],label:x[4],hRef:x[5],aRef:x[6],ko:true}));
+ ["qo1","11:30",1,"oro","cuartos","Cuartos Oro 1",["pos","A",1],["pos","B",2]],
+ ["qo2","11:30",2,"oro","cuartos","Cuartos Oro 2",["pos","B",1],["pos","A",2]],
+ ["qp1","11:30",3,"plata","cuartos","Cuartos Plata 1",["pos","A",3],["pos","B",4]],
+ ["qo3","11:45",1,"oro","cuartos","Cuartos Oro 3",["pos","C",1],["pos","D",2]],
+ ["qo4","11:45",2,"oro","cuartos","Cuartos Oro 4",["pos","D",1],["pos","C",2]],
+ ["qp2","11:45",3,"plata","cuartos","Cuartos Plata 2",["pos","B",3],["pos","A",4]],
+ ["qp3","12:00",1,"plata","cuartos","Cuartos Plata 3",["pos","C",3],["pos","D",4]],
+ ["qp4","12:00",2,"plata","cuartos","Cuartos Plata 4",["pos","D",3],["pos","C",4]],
+ ["co1","12:00",3,"oro","cruce","Cruce 5.\u00ba-8.\u00ba (1)",["lose","qo1"],["lose","qo3"]],
+ ["so1","12:15",1,"oro","semis","Semifinal Oro 1",["win","qo1"],["win","qo3"]],
+ ["so2","12:15",2,"oro","semis","Semifinal Oro 2",["win","qo2"],["win","qo4"]],
+ ["co2","12:15",3,"oro","cruce","Cruce 5.\u00ba-8.\u00ba (2)",["lose","qo2"],["lose","qo4"]],
+ ["cp1","12:30",1,"plata","cruce","Cruce 13.\u00ba-16.\u00ba (1)",["lose","qp1"],["lose","qp3"]],
+ ["cp2","12:30",2,"plata","cruce","Cruce 13.\u00ba-16.\u00ba (2)",["lose","qp2"],["lose","qp4"]],
+ ["qo7","12:30",3,"oro","puestos","7.\u00ba y 8.\u00ba",["lose","co1"],["lose","co2"],[7,8]],
+ ["sp1","12:45",1,"plata","semis","Semifinal Plata 1",["win","qp1"],["win","qp3"]],
+ ["sp2","12:45",2,"plata","semis","Semifinal Plata 2",["win","qp2"],["win","qp4"]],
+ ["qo5","12:45",3,"oro","puestos","5.\u00ba y 6.\u00ba",["win","co1"],["win","co2"],[5,6]],
+ ["to","13:00",1,"oro","puestos","3.\u00ba y 4.\u00ba",["lose","so1"],["lose","so2"],[3,4]],
+ ["qp5","13:00",2,"plata","puestos","13.\u00ba y 14.\u00ba",["win","cp1"],["win","cp2"],[13,14]],
+ ["qp7","13:00",3,"plata","puestos","15.\u00ba y 16.\u00ba",["lose","cp1"],["lose","cp2"],[15,16]],
+ ["fo","13:15",1,"oro","puestos","FINAL ORO",["win","so1"],["win","so2"],[1,2]],
+ ["fp","13:15",2,"plata","puestos","FINAL PLATA",["win","sp1"],["win","sp2"],[9,10]],
+ ["tp","13:15",3,"plata","puestos","11.\u00ba y 12.\u00ba",["lose","sp1"],["lose","sp2"],[11,12]]
+].map(x=>({id:x[0],time:x[1],court:x[2],br:x[3],fase:x[4],label:x[5],hRef:x[6],aRef:x[7],pr:x[8]||null,ko:true}));
 const ALL=[...GM,...KO];
 const BYID=Object.fromEntries(ALL.map(m=>[m.id,m]));
 const DIA="2026-12-26";
@@ -41,8 +51,8 @@ const SUPABASE_URL="https://gmgcehtzwqkgsxnrwiwi.supabase.co";
 const SUPABASE_KEY="sb_publishable_Z1FwBUwtMTv2JNuJ-Z-vPg__Wjr-OhR";
 
 /* ---------- estado ---------- */
-let res={};
-let manual={};
+let res={};              // id -> {h,a}
+let manual={};           // grupo -> [ids]
 let sb=null, admin=false, tab="ahora", myTeam=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
@@ -91,10 +101,11 @@ function seed(ref){
   if(ref[0]==="pos"){const g=ref[1],p=ref[2];
     if(!groupDone(g))return{name:p+".º "+g,id:null,prov:true};
     const r=table(g)[p-1];return{name:TEAMS[r.t],id:r.t}}
-  const m=BYID[ref[1]],r=res[ref[1]];
-  if(!r||r.h===r.a)return{name:"Ganador "+m.label,id:null,prov:true};
-  const s=sides(m),w=r.h>r.a?s.h:s.a;
-  return w.id?{name:w.name,id:w.id}:{name:"Ganador "+m.label,id:null,prov:true};
+  const m=BYID[ref[1]],r=res[ref[1]],gana=ref[0]==="win";
+  const etq=(gana?"Ganador ":"Perdedor ")+m.label;
+  if(!r||r.h===r.a)return{name:etq,id:null,prov:true};
+  const s=sides(m),w=(r.h>r.a)===gana?s.h:s.a;
+  return w.id?{name:w.name,id:w.id}:{name:etq,id:null,prov:true};
 }
 function sides(m){return m.ko?{h:seed(m.hRef),a:seed(m.aRef)}:{h:{name:TEAMS[m.h],id:m.h},a:{name:TEAMS[m.a],id:m.a}}}
 
@@ -249,17 +260,38 @@ function tieHTML(m){
     "</div>";
 }
 function vCuadro(){
-  const b=br=>{const f=id=>KO.find(m=>m.id===id);
-    return '<div class="card"><h2>'+(br==="oro"?"Torneo Oro":"Liga Plata")+"</h2><div class=br>"+
-      '<div class="phase">Cuartos</div>'+
-      '<div class="brrow">'+[1,2].map(i=>tieHTML(f((br==="oro"?"qo":"qp")+i))).join("")+"</div>"+
-      '<div class="brrow">'+[3,4].map(i=>tieHTML(f((br==="oro"?"qo":"qp")+i))).join("")+"</div>"+
-      '<div class="phase">Semifinales</div>'+
-      '<div class="brrow">'+[1,2].map(i=>tieHTML(f((br==="oro"?"so":"sp")+i))).join("")+"</div>"+
-      '<div class="phase">Final</div>'+
-      '<div class="brrow final">'+tieHTML(f(br==="oro"?"fo":"fp"))+"</div>"+
+  const b=br=>{
+    const fases=[["cuartos","Cuartos"],["semis","Semifinales"],
+      ["cruce",br==="oro"?"Cruce 5.\u00ba-8.\u00ba":"Cruce 13.\u00ba-16.\u00ba"],["puestos","Puestos en juego"]];
+    return '<div class="card"><h2>'+(br==="oro"?"Torneo Oro · puestos 1 al 8":"Liga Plata · puestos 9 al 16")+"</h2><div class=br>"+
+      fases.map(([f,t])=>{
+        let ms=KO.filter(m=>m.br===br&&m.fase===f);
+        if(!ms.length)return"";
+        if(f==="puestos")ms=ms.slice().sort((x,y)=>x.pr[0]-y.pr[0]);
+        let h='<div class="phase">'+t+"</div>";
+        for(let i=0;i<ms.length;i+=2)
+          h+='<div class="brrow'+(f==="puestos"&&i===0?" final":"")+'">'+ms.slice(i,i+2).map(tieHTML).join("")+"</div>";
+        return h}).join("")+
       "</div></div>"};
-  return b("oro")+b("plata")+'<div class="banner">En eliminatorias no puede quedar empate: si llega el final del tiempo igualado, se juega punto de oro.</div>';
+  return b("oro")+b("plata")+'<div class="banner">Nadie queda eliminado: los que pierden siguen jugando y cada partido de la última ronda decide dos puestos. En eliminatorias no puede quedar empate: si llega el final del tiempo igualado, se juega punto de oro.</div>';
+}
+function vPuestos(){
+  const ms=KO.filter(m=>m.pr).sort((x,y)=>x.pr[0]-y.pr[0]);
+  const filas=ms.map(m=>{
+    const r=res[m.id],s=sides(m);
+    if(r&&r.h!==r.a){
+      const g=r.h>r.a?s.h:s.a,pd=r.h>r.a?s.a:s.h;
+      return '<tr><td class=pos>'+m.pr[0]+'</td><td class=team>'+esc(g.name)+"</td></tr>"+
+             '<tr><td class=pos>'+m.pr[1]+'</td><td class=team>'+esc(pd.name)+"</td></tr>";
+    }
+    const dos=(s.h.prov||s.a.prov)?"Por decidir":esc(s.h.name)+" o "+esc(s.a.name);
+    return '<tr><td class=pos>'+m.pr[0]+"-"+m.pr[1]+'</td><td class=team><span style="color:var(--muted)">'+dos+"</span>"+
+           '<div class="pend">'+esc(m.label)+" · "+m.time+" · P"+m.court+"</div></td></tr>";
+  });
+  const faltan=ms.filter(m=>!res[m.id]||res[m.id].h===res[m.id].a).length;
+  return '<div class="card"><h2>Clasificación final</h2><table class=cl><tbody>'+filas.join("")+"</tbody></table>"+
+    '<div class="legend">'+(faltan?"Quedan "+faltan+" partidos por jugar. Mientras no se juegan, los dos equipos que se disputan esos puestos aparecen juntos.":"Clasificación definitiva del 1 al 16.")+"</div></div>"+
+    (faltan?"":vPodio());
 }
 function vInfo(){
   return '<div class="card"><h2>Normativa</h2><div class="info">'+
@@ -272,8 +304,13 @@ function vInfo(){
     "<h3>Puntuación y desempates</h3><ul>"+
     "<li>Fase de grupos: victoria 3 puntos, empate 2 puntos para cada equipo, derrota 1 punto.</li>"+
     "<li>Desempates: enfrentamiento directo, diferencia de puntos a favor/en contra, mayor número de puntos anotados y, si persiste, sorteo.</li></ul>"+
+    "<h3>Formato</h3><ul>"+
+    "<li>Todos los equipos juegan 6 partidos: 3 de la fase de grupos y 3 de eliminatorias.</li>"+
+    "<li>Nadie queda eliminado. Los 16 equipos pasan a cuadro: 1.\u00ba y 2.\u00ba de cada grupo al Torneo Oro y 3.\u00ba y 4.\u00ba a la Liga Plata.</li>"+
+    "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 16 equipos del 1 al 16.</li></ul>"+
     "<h3>Horarios</h3><ul>"+
-    "<li>Presentación e inscripción: 09:00. Calentamiento general: 09:20–09:30. Inicio: 09:30.</li></ul>"+
+    "<li>Presentación e inscripción: 09:00. Calentamiento general: 09:20–09:30. Inicio: 09:30.</li>"+
+    "<li>Final del torneo: 13:30.</li></ul>"+
     "<h3>🎁 Causa solidaria</h3><ul>"+
     "<li>Inscripción solidaria: 5 € por persona. El 100 % de lo recaudado se destina a “Ningún Niño Sin Regalo” (Reyes Magos de Chiclana).</li>"+
     "<li>Espíritu del torneo: disfrutar, compartir y jugar lo máximo posible.</li></ul>"+
@@ -288,8 +325,9 @@ function render(){
   $("v-cal").innerHTML=tab==="cal"?vCal():"";
   $("v-clas").innerHTML=tab==="clas"?vClas():"";
   $("v-cuadro").innerHTML=tab==="cuadro"?vCuadro():"";
+  $("v-puestos").innerHTML=tab==="puestos"?vPuestos():"";
   $("v-info").innerHTML=tab==="info"?vInfo():"";
-  ["ahora","equipo","cal","clas","cuadro","info"].forEach(t=>$("v-"+t).hidden=(t!==tab));
+  ["ahora","equipo","cal","clas","cuadro","puestos","info"].forEach(t=>$("v-"+t).hidden=(t!==tab));
   $("modetxt").textContent=admin?"Modo organizador":"Modo seguimiento";
   $("adminbtn").textContent=admin?"Anotando resultados":"Soy organizador";
   $("adminbtn").className=admin?"on":"";
