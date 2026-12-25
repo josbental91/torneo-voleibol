@@ -204,19 +204,19 @@ function vEquipo(){
     '<div class="meh"><span>Grupo '+g+" · "+row.pos+".º · "+row.pts+" pts · "+row.pj+" de 3 jugados</span>"+
     '<button class="ghost" id="chgteam">Cambiar</button></div></div>';
   if(next){const o=next,riv=o.s.h.id===t?o.s.a.name:o.s.h.name;
-    h+='<div class="card"><h2>Vuestro próximo partido</h2><div class="nextm">'+
+    h+='<div class="card"><h2>Próximo partido</h2><div class="nextm">'+
       '<div class="nt">'+o.m.time+"</div><div>"+
       '<div class="np">Pista '+o.m.court+(o.m.ko?" · "+esc(o.m.label):" · Grupo "+o.m.group)+"</div>"+
       '<div class="nvs">contra '+esc(riv)+"</div></div></div></div>";}
-  else h+='<div class="card"><h2>Vuestro próximo partido</h2><div class="empty">No os quedan partidos por jugar.</div></div>';
-  h+='<div class="card"><h2>Todos vuestros partidos</h2>'+mine.map(o=>matchHTML(o.m)).join("")+"</div>";
-  if(!groupDone(g))h+='<div class="banner">Cuando termine la fase de grupos aparecerán aquí vuestras eliminatorias.</div>';
+  else h+='<div class="card"><h2>Próximo partido</h2><div class="empty">No quedan partidos por jugar.</div></div>';
+  h+='<div class="card"><h2>Todos los partidos</h2>'+mine.map(o=>matchHTML(o.m)).join("")+"</div>";
+  if(!groupDone(g))h+='<div class="banner">Cuando termine la fase de grupos aparecerán aquí las eliminatorias.</div>';
   return h;
 }
 function vCal(){
   return '<div class="card"><h2>Fase de grupos</h2>'+slotsHTML(GM)+"</div>"+
     '<div class="card"><h2>Eliminatorias</h2>'+slotsHTML(KO)+"</div>"+
-    '<div class="banner">Amigos Cádiz Vintage no juega antes de las 10:00. El resto del Grupo A sí empieza a las 09:30.</div>';
+    "";
 }
 function vClas(){
   return Object.keys(GROUPS).map(g=>{
