@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>limpiar</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
+<pre id="o">trabajando...</pre><script>
+const sb=window.supabase.createClient("https://gmgcehtzwqkgsxnrwiwi.supabase.co","sb_publishable_Z1FwBUwtMTv2JNuJ-Z-vPg__Wjr-OhR");
+(async()=>{const o=document.getElementById("o");try{
+const a=await sb.from("torneo_resultados").select("id");
+const{error}=await sb.from("torneo_resultados").delete().neq("id","___");
+if(error){o.textContent="ERROR: "+error.message;return}
+await sb.from("torneo_ajustes").upsert({clave:"orden",valor:{}});
+const b=await sb.from("torneo_resultados").select("id");
+o.textContent="Filas antes: "+(a.data||[]).length+" / Filas despues: "+(b.data||[]).length+((b.data||[]).length===0?" / LIMPIO OK":" / REVISAR");
+}catch(e){o.textContent="EXCEPCION: "+e.message}})();
+</script></body></html>
