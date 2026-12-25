@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<title>sim</title>
+<title>Limpiar</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<pre id="o">cargando...</pre>
+<body style="font-family:system-ui;padding:20px;font-size:20px">
+<h1 id="t">Limpiando...</h1><pre id="o"></pre>
 <script>
 const U="https://gmgcehtzwqkgsxnrwiwi.supabase.co";
 const K="sb_publishable_Z1FwBUwtMTv2JNuJ-Z-vPg__Wjr-OhR";
-const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const G=Array.from({length:24},(_,i)=>"g"+String(i+1).padStart(2,"0"));
-const KO=["qo1","qo2","qo3","qo4","qp1","qp2","qp3","qp4","co1","co2","cp1","cp2","so1","so2","sp1","sp2","qo5","qo7","qp5","qp7","to","tp","fo","fp"];
+const log=t=>{document.getElementById("o").textContent+=t+"\n"};
 (async()=>{
 const sb=supabase.createClient(U,K);
-const rows=G.map(id=>({id,h:r(8,16),a:r(8,16)}));
-KO.forEach(id=>{let h,a;do{h=r(8,16);a=r(8,16)}while(h===a);rows.push({id,h,a})});
-const {error}=await sb.from("torneo_resultados").upsert(rows);
-document.getElementById("o").textContent=error?("ERROR: "+error.message):("OK, "+rows.length+" resultados escritos");
+const a=await sb.from("torneo_resultados").select("id");
+log("Filas antes: "+((a.data||[]).length));
+for(const r of (a.data||[])){const e=await sb.from("torneo_resultados").delete().eq("id",r.id);if(e.error)log("ERROR "+r.id+": "+e.error.message);}
+try{await sb.from("torneo_ajustes").upsert({clave:"orden",valor:{}});}catch(e){log("ajustes: "+e);}
+const b=await sb.from("torneo_resultados").select("id");
+log("Filas despues: "+((b.data||[]).length));
+document.getElementById("t").textContent=((b.data||[]).length===0)?"LIMPIO OK":"QUEDAN FILAS";
 })();
 </script>
