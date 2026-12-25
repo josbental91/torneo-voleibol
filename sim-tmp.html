@@ -8,7 +8,7 @@ const U="https://gmgcehtzwqkgsxnrwiwi.supabase.co";
 const K="sb_publishable_Z1FwBUwtMTv2JNuJ-Z-vPg__Wjr-OhR";
 const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const G=Array.from({length:24},(_,i)=>"g"+String(i+1).padStart(2,"0"));
-const KO=["qo1","qo2","qo3","qo4","qp1","qp2","qp3","qp4","so1","so2","sp1","sp2","fo","fp"];
+const KO=["qo1","qo2","qo3","qo4","qp1","qp2","qp3","qp4","co1","co2","cp1","cp2","so1","so2","sp1","sp2","qo5","qo7","qp5","qp7","to","tp","fo","fp"];
 (async()=>{
 const sb=supabase.createClient(U,K);
 const rows=G.map(id=>({id,h:r(8,16),a:r(8,16)}));
