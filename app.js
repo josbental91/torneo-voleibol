@@ -108,7 +108,7 @@ function seed(ref){
   return w.id?{name:w.name,id:w.id}:{name:etq,id:null,prov:true};
 }
 function sides(m){return m.ko?{h:seed(m.hRef),a:seed(m.aRef)}:{h:{name:TEAMS[m.h],id:m.h},a:{name:TEAMS[m.a],id:m.a}}}
-const PASE=["C",3];const allDone=()=>Object.keys(GROUPS).every(groupDone);function plataRank(){const o=[];Object.keys(GROUPS).forEach(g=>{table(g).forEach(r=>{if(r.pos>=3)o.push({t:r.t,ppp:r.pts/(r.pj||1),coef:r.pc?r.pf/r.pc:r.pf,pf:r.pf})})});o.sort((x,y)=>y.ppp-x.ppp||y.coef-x.coef||y.pf-x.pf);return o}function plataSwap(){if(!allDone())return null;const rk=plataRank();if(!rk.length)return null;const best=rk[0].t,cur=table(PASE[0])[PASE[1]-1].t;return best===cur?{}:{[best]:cur,[cur]:best}}function wo(m){if(!m.ko)return false;const s=sides(m);return !!(s.h.vac||s.a.vac)}
+const PASE=["C",3];const allDone=()=>Object.keys(GROUPS).every(groupDone);function plataRank(){const o=[];Object.keys(GROUPS).forEach(g=>{table(g).forEach(r=>{if(r.pos>=3)o.push({t:r.t,ppp:r.pts/(r.pj||1),coef:r.dif,pf:r.pf})})});o.sort((x,y)=>y.ppp-x.ppp||y.coef-x.coef||y.pf-x.pf);return o}function plataSwap(){if(!allDone())return null;const rk=plataRank();if(!rk.length)return null;const best=rk[0].t,cur=table(PASE[0])[PASE[1]-1].t;return best===cur?{}:{[best]:cur,[cur]:best}}function wo(m){if(!m.ko)return false;const s=sides(m);return !!(s.h.vac||s.a.vac)}
 const pend=m=>!res[m.id]&&!wo(m);
 
 /* ---------- escritura ---------- */
@@ -308,7 +308,7 @@ function vInfo(){
     "<h3>Formato</h3><ul>"+
     "<li>Los equipos juegan entre 5 y 7 partidos, según el grupo y el cuadro.</li>"+
     "<li>Nadie queda eliminado. Los 15 equipos pasan a cuadro: 1.\u00ba y 2.\u00ba de cada grupo a la Liga Oro y el resto a la Liga Plata.</li>"+"<li>El grupo D tiene 3 equipos y juega a doble vuelta: 4 partidos cada uno.</li>"+
-    "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 15 equipos del 1 al 15.</li>"+"<li>En la Liga Plata faltan 3 partidos por el equipo que no juega: tres equipos pasan de ronda sin jugar.</li>"+"<li>El pase directo de Plata se lo lleva el mejor de sus 7 equipos por puntos por partido (puntos de clasificación entre partidos jugados) y, si hay empate, por coeficiente de puntos (anotados entre encajados).</li></ul>"+
+    "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 15 equipos del 1 al 15.</li>"+"<li>En la Liga Plata faltan 3 partidos por el equipo que no juega: tres equipos pasan de ronda sin jugar.</li>"+"<li>El pase directo de Plata se lo lleva el mejor de sus 7 equipos por puntos por partido (puntos de clasificación entre partidos jugados) y, si hay empate, por diferencia de puntos (anotados menos encajados).</li></ul>"+
     "<h3>Horarios</h3><ul>"+
     "<li>Presentación e inscripción: 09:00. Calentamiento general: 09:20–09:30. Inicio: 09:30.</li>"+
     "<li>Final del torneo: 13:30.</li></ul>"+
