@@ -53,13 +53,13 @@ const SUPABASE_KEY="sb_publishable_Z1FwBUwtMTv2JNuJ-Z-vPg__Wjr-OhR";
 /* ---------- estado ---------- */
 let res={};              // id -> {h,a}
 let manual={};           // grupo -> [ids]
-let sb=null, admin=false, tab="ahora", myTeam=null;
+let sb=null, admin=false, tab="ahora", myTeam=null, enPista=[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 
 /* ---------- almacenamiento local de respaldo ---------- */
-function loadLocal(){try{res=JSON.parse(localStorage.getItem("tv_res")||"{}");manual=JSON.parse(localStorage.getItem("tv_ord")||"{}");admin=localStorage.getItem("tv_admin")==="1";myTeam=localStorage.getItem("tv_team")||null}catch(e){}}
-function saveLocal(){try{localStorage.setItem("tv_res",JSON.stringify(res));localStorage.setItem("tv_ord",JSON.stringify(manual))}catch(e){}}
+function loadLocal(){try{res=JSON.parse(localStorage.getItem("tv_res")||"{}");manual=JSON.parse(localStorage.getItem("tv_ord")||"{}");admin=localStorage.getItem("tv_admin")==="1";myTeam=localStorage.getItem("tv_team")||null;enPista=JSON.parse(localStorage.getItem("tv_pista")||"[]")}catch(e){}}
+function saveLocal(){try{localStorage.setItem("tv_res",JSON.stringify(res));localStorage.setItem("tv_ord",JSON.stringify(manual));localStorage.setItem("tv_pista",JSON.stringify(enPista))}catch(e){}}
 
 /* ---------- clasificación ---------- */
 function blank(){return{pj:0,pg:0,pe:0,pp:0,pf:0,pc:0,pts:0}}
@@ -113,14 +113,14 @@ const pend=m=>!res[m.id]&&!wo(m);
 
 /* ---------- escritura ---------- */
 async function setRes(id,h,a){
-  res[id]={h,a};saveLocal();render();
+  res[id]={h,a};const ip=enPista.indexOf(id);if(ip>=0){enPista.splice(ip,1);if(sb){try{sb.from("torneo_ajustes").upsert({clave:"enpista",valor:enPista})}catch(e){}}}saveLocal();render();
   if(sb){const{error}=await sb.from("torneo_resultados").upsert({id,h,a,updated_at:new Date().toISOString()});if(error)flash("No se ha podido guardar en el servidor")}
 }
 async function delRes(id){
   delete res[id];saveLocal();render();
   if(sb){try{await sb.from("torneo_resultados").delete().eq("id",id)}catch(e){}}
 }
-async function setOrder(g,arr){
+async function setPista(id){const i=enPista.indexOf(id);if(i<0)enPista.push(id);else enPista.splice(i,1);saveLocal();render();if(sb){try{await sb.from("torneo_ajustes").upsert({clave:"enpista",valor:enPista})}catch(e){}}}async function setOrder(g,arr){
   manual[g]=arr;saveLocal();render();
   if(sb){try{await sb.from("torneo_ajustes").upsert({clave:"orden",valor:manual})}catch(e){}}
 }
@@ -130,7 +130,7 @@ function flash(t){const w=$("warn");w.innerHTML='<div class="banner">'+esc(t)+"<
 let editing=null;
 function matchHTML(m){
   const s=sides(m),r=res[m.id],hw=r&&r.h>r.a,aw=r&&r.a>r.h;
-  const label=(m.ko?esc(m.label):esc(m.group))+(wo(m)?" · pasa sin jugar":"");
+  const label=(m.ko?esc(m.label):esc(m.group))+(wo(m)?" · pasa sin jugar":"")+(enPista.indexOf(m.id)>=0?" · EN PISTA":"");
   let html='<div class="m '+(r?"played":"")+'">'+
     '<div class="pista">P'+m.court+"</div>"+
     (m.ko?"":'<div class="gchip">'+label+"</div>")+
@@ -139,7 +139,7 @@ function matchHTML(m){
       '<div class="n '+(hw?"win":"")+'"><span class="t">'+esc(s.h.name)+"</span><b>"+(r?r.h:"–")+"</b></div>"+
       '<div class="n '+(aw?"win":"")+'"><span class="t">'+esc(s.a.name)+"</span><b>"+(r?r.a:"–")+"</b></div>"+
     "</div>";
-  if(admin&&!wo(m))html+='<button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button>";
+  if(admin&&!wo(m)&&!r)html+='<button class="editbtn" data-pista="'+m.id+'">'+(enPista.indexOf(m.id)>=0?"Quitar":"En pista")+"</button>";if(admin&&!wo(m))html+='<button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button>";
   html+="</div>";
   if(admin&&editing===m.id){
     html+='<div class="editrow"><span class="lbl">'+esc(s.h.name)+" · "+esc(s.a.name)+"</span>"+
@@ -175,7 +175,7 @@ function slotCard(t,titulo,sub){
 }
 function vAhora(){
   if(!ALL.some(pend))return '<div class="card"><h2>Torneo finalizado</h2><div class="empty">Todos los partidos tienen resultado. ¡Gracias por participar!</div></div>'+vPodio();
-  const r=reloj();let h="";
+  const EP=ALL.filter(m=>pend(m)&&enPista.indexOf(m.id)>=0);if(EP.length){let hp='<div class="card"><h2>En pista ahora</h2>'+EP.map(matchHTML).join("")+"</div>";const sg=ALL.filter(m=>pend(m)&&enPista.indexOf(m.id)<0).slice(0,3);if(sg.length)hp+='<div class="card"><h2>A continuación</h2>'+sg.map(matchHTML).join("")+"</div>";const ul=ALL.filter(m=>res[m.id]).slice(-3).reverse();if(ul.length)hp+='<div class="card"><h2>Últimos resultados</h2>'+ul.map(matchHTML).join("")+"</div>";return hp}const r=reloj();let h="";
   if(r.estado==="previa"||r.estado==="sin"){
     h+=slotCard(SLOTS[0],"Primera franja","El torneo empieza a las "+SLOTS[0]+".");
     if(SLOTS[1])h+=slotCard(SLOTS[1],"A continuación","");
@@ -337,7 +337,7 @@ function render(){
 
 /* ---------- eventos ---------- */
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-edit],[data-save],[data-cancel],[data-del],[data-up],[data-down],[data-clearord],[data-team],#chgteam,#adminbtn,#pinok,#logout,nav.tabs button");
+  const t=e.target.closest("[data-pista],[data-edit],[data-save],[data-cancel],[data-del],[data-up],[data-down],[data-clearord],[data-team],#chgteam,#adminbtn,#pinok,#logout,nav.tabs button");
   if(!t)return;
   if(t.dataset.t){tab=t.dataset.t;[...$("tabs").children].forEach(b=>b.classList.toggle("sel",b===t));editing=null;render();return}
   if(t.id==="adminbtn"){if(admin){admin=false;try{localStorage.removeItem("tv_admin")}catch(x){}render()}else{tab="info";[...$("tabs").children].forEach(b=>b.classList.toggle("sel",b.dataset.t==="info"));render();const p=$("pin");if(p)p.focus()}return}
@@ -345,7 +345,7 @@ document.addEventListener("click",e=>{
   if(t.id==="logout"){admin=false;try{localStorage.removeItem("tv_admin")}catch(x){}render();return}
   if(t.dataset.team){myTeam=t.dataset.team;try{localStorage.setItem("tv_team",myTeam)}catch(x){}render();return}
   if(t.id==="chgteam"){myTeam=null;try{localStorage.removeItem("tv_team")}catch(x){}render();return}
-  if(t.dataset.edit){editing=(editing===t.dataset.edit?null:t.dataset.edit);render();return}
+  if(t.dataset.pista){setPista(t.dataset.pista);return}if(t.dataset.edit){editing=(editing===t.dataset.edit?null:t.dataset.edit);render();return}
   if(t.dataset.cancel){editing=null;render();return}
   if(t.dataset.del){delRes(t.dataset.del);editing=null;return}
   if(t.dataset.save){const id=t.dataset.save,h=parseInt(($("in_h_"+id)||{}).value,10),a=parseInt(($("in_a_"+id)||{}).value,10);
@@ -364,10 +364,10 @@ async function pull(){
   if(r1.error)throw r1.error;
   const n={};(r1.data||[]).forEach(r=>{if(Number.isInteger(r.h)&&Number.isInteger(r.a))n[r.id]={h:r.h,a:r.a}});
   res=n;
-  const r2=await sb.from("torneo_ajustes").select("valor").eq("clave","orden");
-  const v=(r2.data&&r2.data[0]&&r2.data[0].valor)||{},m={};
+  const r2=await sb.from("torneo_ajustes").select("clave,valor");const AJ={};(r2.data||[]).forEach(x=>AJ[x.clave]=x.valor);
+  const v=AJ.orden||{},m={};
   Object.keys(GROUPS).forEach(g=>{if(Array.isArray(v[g])&&v[g].length)m[g]=v[g].slice()});
-  manual=m;saveLocal();render();
+  manual=m;enPista=Array.isArray(AJ.enpista)?AJ.enpista.filter(id=>BYID[id]):[];saveLocal();render();
 }
 loadLocal();render();
 (async()=>{
