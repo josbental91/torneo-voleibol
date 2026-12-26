@@ -153,7 +153,7 @@ function matchHTML(m){
   return html;
 }
 function slotsHTML(list){
-  const times=[...new Set(list.map(m=>m.time))];
+  list=list.filter(m=>!wo(m));const times=[...new Set(list.map(m=>m.time))];
   return times.map(t=>'<div class="slot"><div class="slottime">'+t+"</div>"+
     list.filter(m=>m.time===t).sort((x,y)=>x.court-y.court).map(matchHTML).join("")+"</div>").join("");
 }
