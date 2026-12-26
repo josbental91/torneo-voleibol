@@ -367,7 +367,7 @@ async function pull(){
   const r2=await sb.from("torneo_ajustes").select("clave,valor");const AJ={};(r2.data||[]).forEach(x=>AJ[x.clave]=x.valor);
   const v=AJ.orden||{},m={};
   Object.keys(GROUPS).forEach(g=>{if(Array.isArray(v[g])&&v[g].length)m[g]=v[g].slice()});
-  manual=m;enPista=Array.isArray(AJ.enpista)?AJ.enpista.filter(id=>BYID[id]):[];saveLocal();render();
+  manual=m;enPista=Array.isArray(AJ.enpista)?AJ.enpista.filter(id=>BYID[id]&&!res[id]):[];saveLocal();render();
 }
 loadLocal();render();
 (async()=>{
