@@ -218,7 +218,7 @@ function vEquipo(){
   if(next){const o=next,riv=o.s.h.id===t?o.s.a.name:o.s.h.name;
     h+='<div class="card"><h2>Próximo partido</h2><div class="nextm">'+
       '<div class="nt">'+o.m.time+"</div><div>"+
-      '<div class="np">Pista '+o.m.court+(o.m.ko?" · "+esc(o.m.label):" · Grupo "+o.m.group)+"</div>"+
+      '<div class="np">Hora aproximada · Pista '+o.m.court+(o.m.ko?" · "+esc(o.m.label):" · Grupo "+o.m.group)+"</div>"+
       '<div class="nvs">contra '+esc(riv)+"</div></div></div></div>";}
   else h+='<div class="card"><h2>Próximo partido</h2><div class="empty">No quedan partidos por jugar.</div></div>';
   h+='<div class="card"><h2>Todos los partidos</h2>'+mine.map(o=>matchHTML(o.m)).join("")+"</div>";
@@ -226,7 +226,7 @@ function vEquipo(){
   return h;
 }
 function vCal(){
-  return '<div class="card"><h2>Fase de grupos</h2>'+slotsHTML(GM)+"</div>"+
+  return '<div class="banner">Los horarios son orientativos. Con los retrasos, cada franja empieza cuando quedan pistas libres: mira En directo para saber qué se juega ahora.</div><div class="card"><h2>Fase de grupos</h2>'+slotsHTML(GM)+"</div>"+
     '<div class="card"><h2>Eliminatorias</h2>'+slotsHTML(KO)+"</div>"+
     "";
 }
@@ -252,7 +252,7 @@ function tieHTML(m){
   return '<div class="tie '+m.br+'"><div class="h">'+esc(m.label)+(wo(m)?" · pasa sin jugar":" · "+m.time+" · P"+m.court)+"</div>"+
     '<div class="r '+(r&&r.h>r.a?"win":"")+'"><span>'+esc(s.h.name)+"</span><b>"+(r?r.h:"")+"</b></div>"+
     '<div class="r '+(r&&r.a>r.h?"win":"")+'"><span>'+esc(s.a.name)+"</span><b>"+(r?r.a:"")+"</b></div>"+
-    (admin&&!wo(m)?'<div style="padding:6px 9px"><button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button></div>":"")+
+    (admin&&!wo(m)?'<div style="padding:6px 9px">'+(!r?'<button class="editbtn" data-pista="'+m.id+'">'+(enPista.indexOf(m.id)>=0?"Quitar":"En pista")+"</button> ":"")+'<button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button></div>":"")+
     (admin&&editing===m.id?'<div class="editrow" style="padding-bottom:9px">'+
       '<input type="number" inputmode="numeric" min="0" id="in_h_'+m.id+'" value="'+(r?r.h:"")+'" aria-label="Puntos equipo 1">'+
       '<input type="number" inputmode="numeric" min="0" id="in_a_'+m.id+'" value="'+(r?r.a:"")+'" aria-label="Puntos equipo 2">'+
@@ -311,7 +311,7 @@ function vInfo(){
     "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 14 equipos del 1 al 14.</li>"+"<li>En la Liga Plata hay menos equipos que huecos: dos equipos pasan de ronda sin jugar y algunos cruces no llegan a disputarse.</li>"+"<li>Los dos pases directos de Plata se los llevan los dos mejores de sus 6 equipos por puntos por partido (puntos de clasificación entre partidos jugados) y, si hay empate, por diferencia de puntos (anotados menos encajados).</li></ul>"+
     "<h3>Horarios</h3><ul>"+
     "<li>Presentación e inscripción: 09:00. Calentamiento general: 09:20–09:30. Inicio: 09:30.</li>"+
-    "<li>Final del torneo: 13:30.</li></ul>"+
+    "<li>Final del torneo: 13:30.</li>"+"<li>Las horas de cada partido son orientativas: se juega según se van liberando las pistas.</li></ul>"+
     "<h3>🎁 Causa solidaria</h3><ul>"+
     "<li>Inscripción solidaria: 5 € por persona. El 100 % de lo recaudado se destina a “Ningún Niño Sin Regalo” (Reyes Magos de Chiclana).</li>"+
     "<li>Espíritu del torneo: disfrutar, compartir y jugar lo máximo posible.</li></ul>"+
