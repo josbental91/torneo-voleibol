@@ -130,8 +130,8 @@ function flash(t){const w=$("warn");w.innerHTML='<div class="banner">'+esc(t)+"<
 let editing=null;
 function matchHTML(m){
   const s=sides(m),r=res[m.id],hw=r&&r.h>r.a,aw=r&&r.a>r.h;
-  const label=(m.ko?esc(m.label):esc(m.group))+(wo(m)?" · pasa sin jugar":"")+(enPista.indexOf(m.id)>=0?" · EN PISTA":"");
-  let html='<div class="m '+(r?"played":"")+'">'+
+  const label=(m.ko?esc(m.label):esc(m.group))+(wo(m)?" · pasa sin jugar":"")+(enPista.indexOf(m.id)>=0?' <span style="color:#1e9e4a;font-weight:800">· EN PISTA</span>':"");
+  let html='<div class="m '+(r?"played":"")+'"'+(enPista.indexOf(m.id)>=0?' style="border-left:6px solid #1e9e4a;box-shadow:inset 0 0 0 1px #1e9e4a"':"")+'>'+
     '<div class="pista">P'+m.court+"</div>"+
     (m.ko?"":'<div class="gchip">'+label+"</div>")+
     '<div class="names">'+
@@ -139,7 +139,7 @@ function matchHTML(m){
       '<div class="n '+(hw?"win":"")+'"><span class="t">'+esc(s.h.name)+"</span><b>"+(r?r.h:"–")+"</b></div>"+
       '<div class="n '+(aw?"win":"")+'"><span class="t">'+esc(s.a.name)+"</span><b>"+(r?r.a:"–")+"</b></div>"+
     "</div>";
-  if(admin&&!wo(m)&&!r)html+='<button class="editbtn" data-pista="'+m.id+'">'+(enPista.indexOf(m.id)>=0?"Quitar":"En pista")+"</button>";if(admin&&!wo(m))html+='<button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button>";
+  if(admin&&!wo(m)&&!r)html+='<button class="editbtn" data-pista="'+m.id+'"'+(enPista.indexOf(m.id)>=0?' style="background:#1e9e4a;border-color:#1e9e4a;color:#fff"':"")+'>'+(enPista.indexOf(m.id)>=0?"Quitar":"En pista")+"</button>";if(admin&&!wo(m))html+='<button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button>";
   html+="</div>";
   if(admin&&editing===m.id){
     html+='<div class="editrow"><span class="lbl">'+esc(s.h.name)+" · "+esc(s.a.name)+"</span>"+
@@ -249,10 +249,10 @@ function vClas(){
 }
 function tieHTML(m){
   const s=sides(m),r=res[m.id];
-  return '<div class="tie '+m.br+'"><div class="h">'+esc(m.label)+(wo(m)?" · pasa sin jugar":" · "+m.time+" · P"+m.court)+"</div>"+
+  return '<div class="tie '+m.br+'"'+(enPista.indexOf(m.id)>=0?' style="border-left:6px solid #1e9e4a;box-shadow:inset 0 0 0 1px #1e9e4a"':"")+'><div class="h">'+esc(m.label)+(wo(m)?" · pasa sin jugar":" · "+m.time+" · P"+m.court)+(enPista.indexOf(m.id)>=0?' <span style="color:#1e9e4a;font-weight:800">· EN PISTA</span>':"")+"</div>"+
     '<div class="r '+(r&&r.h>r.a?"win":"")+'"><span>'+esc(s.h.name)+"</span><b>"+(r?r.h:"")+"</b></div>"+
     '<div class="r '+(r&&r.a>r.h?"win":"")+'"><span>'+esc(s.a.name)+"</span><b>"+(r?r.a:"")+"</b></div>"+
-    (admin&&!wo(m)?'<div style="padding:6px 9px">'+(!r?'<button class="editbtn" data-pista="'+m.id+'">'+(enPista.indexOf(m.id)>=0?"Quitar":"En pista")+"</button> ":"")+'<button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button></div>":"")+
+    (admin&&!wo(m)?'<div style="padding:6px 9px">'+(!r?'<button class="editbtn" data-pista="'+m.id+'"'+(enPista.indexOf(m.id)>=0?' style="background:#1e9e4a;border-color:#1e9e4a;color:#fff"':"")+'>'+(enPista.indexOf(m.id)>=0?"Quitar":"En pista")+"</button> ":"")+'<button class="editbtn" data-edit="'+m.id+'">'+(r?"Editar":"Anotar")+"</button></div>":"")+
     (admin&&editing===m.id?'<div class="editrow" style="padding-bottom:9px">'+
       '<input type="number" inputmode="numeric" min="0" id="in_h_'+m.id+'" value="'+(r?r.h:"")+'" aria-label="Puntos equipo 1">'+
       '<input type="number" inputmode="numeric" min="0" id="in_a_'+m.id+'" value="'+(r?r.a:"")+'" aria-label="Puntos equipo 2">'+
