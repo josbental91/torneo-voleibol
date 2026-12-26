@@ -108,7 +108,7 @@ function seed(ref){
   return w.id?{name:w.name,id:w.id}:{name:etq,id:null,prov:true};
 }
 function sides(m){return m.ko?{h:seed(m.hRef),a:seed(m.aRef)}:{h:{name:TEAMS[m.h],id:m.h},a:{name:TEAMS[m.a],id:m.a}}}
-const PASE=["C",3];const allDone=()=>Object.keys(GROUPS).every(groupDone);function plataRank(){const o=[];Object.keys(GROUPS).forEach(g=>{table(g).forEach(r=>{if(r.pos>=3)o.push({t:r.t,ppp:r.pts/(r.pj||1),coef:r.dif,pf:r.pf})})});o.sort((x,y)=>y.ppp-x.ppp||y.coef-x.coef||y.pf-x.pf);return o}function plataSwap(){if(!allDone())return null;const rk=plataRank();if(!rk.length)return null;const best=rk[0].t,cur=table(PASE[0])[PASE[1]-1].t;return best===cur?{}:{[best]:cur,[cur]:best}}function wo(m){if(!m.ko)return false;const s=sides(m);return !!(s.h.vac||s.a.vac)}
+const PASES=[["C",3],["B",3]];const allDone=()=>Object.keys(GROUPS).every(groupDone);function plataRank(){const o=[];Object.keys(GROUPS).forEach(g=>{table(g).forEach(r=>{if(r.pos>=3)o.push({t:r.t,ppp:r.pts/(r.pj||1),coef:r.dif,pf:r.pf})})});o.sort((x,y)=>y.ppp-x.ppp||y.coef-x.coef||y.pf-x.pf);return o}function plataSwap(){if(!allDone())return null;const rk=plataRank();if(!rk.length)return null;const at={};Object.keys(GROUPS).forEach(g=>{table(g).forEach(r=>{if(r.pos>=3)at[g+"|"+r.pos]=r.t})});const cur=Object.assign({},at);PASES.forEach((p,i)=>{const k=p[0]+"|"+p[1];if(!(k in cur)||!rk[i])return;const want=rk[i].t,here=cur[k];if(here===want)return;const kw=Object.keys(cur).find(x=>cur[x]===want);if(!kw)return;cur[k]=want;cur[kw]=here});const sw={};Object.keys(at).forEach(k=>{if(at[k]!==cur[k])sw[at[k]]=cur[k]});return sw}function wo(m){if(!m.ko)return false;const s=sides(m);return !!(s.h.vac||s.a.vac)}
 const pend=m=>!res[m.id]&&!wo(m);
 
 /* ---------- escritura ---------- */
@@ -274,7 +274,7 @@ function vCuadro(){
           h+='<div class="brrow'+(f==="puestos"&&i===0?" final":"")+'">'+ms.slice(i,i+2).map(tieHTML).join("")+"</div>";
         return h}).join("")+
       "</div></div>"};
-  return b("oro")+b("plata")+'<div class="banner">Nadie queda eliminado: los que pierden siguen jugando y cada partido de la última ronda decide dos puestos. El pase sin jugar de Plata es para el mejor de sus 6 equipos por puntos por partido. En eliminatorias no puede quedar empate: si llega el final del tiempo igualado, se juega punto de oro.</div>';
+  return b("oro")+b("plata")+'<div class="banner">Nadie queda eliminado: los que pierden siguen jugando y cada partido de la última ronda decide dos puestos. Los dos pases sin jugar de Plata son para los dos mejores de sus 6 equipos por puntos por partido. En eliminatorias no puede quedar empate: si llega el final del tiempo igualado, se juega punto de oro.</div>';
 }
 function vPuestos(){
   const ms=KO.filter(m=>m.pr).sort((x,y)=>x.pr[0]-y.pr[0]);
@@ -308,7 +308,7 @@ function vInfo(){
     "<h3>Formato</h3><ul>"+
     "<li>Los equipos juegan entre 5 y 7 partidos, según el grupo y el cuadro.</li>"+
     "<li>Nadie queda eliminado. los 14 equipos pasan a cuadro: 1.\u00ba y 2.\u00ba de cada grupo a la Liga Oro y el resto a la Liga Plata.</li>"+"<li>Los grupos A y D tienen 3 equipos y juegan a doble vuelta.</li>"+
-    "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 14 equipos del 1 al 14.</li>"+"<li>En la Liga Plata hay menos equipos que huecos: dos equipos pasan de ronda sin jugar y algunos cruces no llegan a disputarse.</li>"+"<li>El pase directo de Plata se lo lleva el mejor de sus 6 equipos por puntos por partido (puntos de clasificación entre partidos jugados) y, si hay empate, por diferencia de puntos (anotados menos encajados).</li></ul>"+
+    "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 14 equipos del 1 al 14.</li>"+"<li>En la Liga Plata hay menos equipos que huecos: dos equipos pasan de ronda sin jugar y algunos cruces no llegan a disputarse.</li>"+"<li>Los dos pases directos de Plata se los llevan los dos mejores de sus 6 equipos por puntos por partido (puntos de clasificación entre partidos jugados) y, si hay empate, por diferencia de puntos (anotados menos encajados).</li></ul>"+
     "<h3>Horarios</h3><ul>"+
     "<li>Presentación e inscripción: 09:00. Calentamiento general: 09:20–09:30. Inicio: 09:30.</li>"+
     "<li>Final del torneo: 13:30.</li></ul>"+
