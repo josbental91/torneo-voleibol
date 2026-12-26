@@ -1,19 +1,19 @@
 /* ---------- datos del torneo ---------- */
 const TEAMS={
- a1:"Los Titis",a2:"La Comarca",a3:"Resacones",a4:"Amigos Cádiz Vintage",
+ a1:"Los Titis",a3:"Resacones",a4:"Amigos Cádiz Vintage",
  b1:"Insert Name",b2:"El Gato Cósmico",b3:"Enemigos Cádiz",b4:"Quesitos Token",
  c1:"La Ganga",c2:"Sembraos",c3:"Club Voley-Playa Sancti-Petri",c4:"Villanos Cádiz",
  d2:"Estrellas",d3:"La Secta",d4:"Dolor Lumbar"};
-const GROUPS={A:["a1","a2","a3","a4"],B:["b1","b2","b3","b4"],C:["c1","c2","c3","c4"],D:["d2","d3","d4"]};
+const GROUPS={A:["a1","a3","a4"],B:["b1","b2","b3","b4"],C:["c1","c2","c3","c4"],D:["d2","d3","d4"]};
 const GM=[
- ["g01","09:30",1,"A","a1","a2"],["g02","09:30",2,"B","b1","b2"],["g03","09:30",3,"C","c1","c2"],
+ ["g02","09:30",2,"B","b1","b2"],["g03","09:30",3,"C","c1","c2"],
  ["g04","09:45",1,"B","b3","b4"],["g05","09:45",2,"C","c3","c4"],["g06","09:45",3,"D","d2","d3"],
  ["g07","10:00",1,"A","a3","a4"],["g08","10:00",2,"B","b1","b3"],["g09","10:00",3,"D","d2","d4"],
  ["g10","10:15",1,"A","a1","a3"],["g11","10:15",2,"C","c1","c3"],["g12","10:15",3,"D","d3","d4"],
- ["g13","10:30",1,"A","a2","a4"],["g14","10:30",2,"B","b2","b4"],["g15","10:30",3,"C","c2","c4"],
+ ["g13","10:30",1,"A","a1","a4"],["g14","10:30",2,"B","b2","b4"],["g15","10:30",3,"C","c2","c4"],
  ["g16","10:45",1,"B","b1","b4"],["g17","10:45",2,"C","c1","c4"],["g18","10:45",3,"D","d2","d3"],
  ["g19","11:00",1,"A","a1","a4"],["g20","11:00",2,"B","b2","b3"],["g21","11:00",3,"D","d3","d4"],
- ["g22","11:15",1,"A","a2","a3"],["g23","11:15",2,"C","c2","c3"],["g24","11:15",3,"D","d2","d4"]
+ ["g22","11:15",1,"A","a1","a3"],["g23","11:15",2,"C","c2","c3"],["g24","11:15",3,"D","d2","d4"]
 ].map(x=>({id:x[0],time:x[1],court:x[2],group:x[3],h:x[4],a:x[5],ko:false}));
 const KO=[
  ["qo1","11:30",1,"oro","cuartos","Cuartos Oro 1",["pos","A",1],["pos","B",2]],
@@ -179,14 +179,14 @@ function vAhora(){
   if(r.estado==="previa"||r.estado==="sin"){
     h+=slotCard(SLOTS[0],"Primera franja","El torneo empieza a las "+SLOTS[0]+".");
     if(SLOTS[1])h+=slotCard(SLOTS[1],"A continuación","");
-  } else if(r.estado==="fin"){
+  } else if(false){
     const p=ALL.filter(pend);
     h+='<div class="card"><h2>Pendientes de anotar</h2><div class="slotsub">Horario terminado.</div>'+p.map(matchHTML).join("")+"</div>";
   } else {
-    const t=SLOTS[r.i],sig=SLOTS[r.i+1];
-    h+=slotCard(t,"Jugándose ahora",r.min<12?"Quedan "+(12-r.min)+" min de juego.":"Cambio de pista"+(sig?". La siguiente franja empieza a las "+sig+".":"."));
+    const PS=SLOTS.filter(x=>ALL.some(m=>m.time===x&&pend(m)));const t=PS[0]||SLOTS[r.i],sig=PS[1];
+    h+=slotCard(t,"Jugándose ahora",SLOTS.indexOf(t)<r.i?"Esta franja va con retraso sobre el horario previsto.":(SLOTS.indexOf(t)>r.i?"Se va por delante del horario.":(r.min<12?"Quedan "+(12-r.min)+" min de juego.":"Cambio de pista.")));
     if(sig)h+=slotCard(sig,"A continuación","");
-    const atras=ALL.filter(m=>pend(m)&&SLOTS.indexOf(m.time)<r.i);
+    const atras=[];
     if(atras.length)h+='<div class="card"><h2>Pendientes de anotar</h2><div class="slotsub">Partidos de franjas anteriores sin resultado.</div>'+atras.map(matchHTML).join("")+"</div>";
   }
   const last=ALL.filter(m=>res[m.id]).slice(-3).reverse();
@@ -264,7 +264,7 @@ function vCuadro(){
   const b=br=>{
     const fases=[["cuartos","Cuartos"],["semis","Semifinales"],
       ["cruce",br==="oro"?"Cruce 5.\u00ba-8.\u00ba":"Cruce 13.\u00ba-16.\u00ba"],["puestos","Puestos en juego"]];
-    return '<div class="card"><h2>'+(br==="oro"?"Liga Oro · puestos 1 al 8":"Liga Plata · puestos 9 al 15")+"</h2><div class=br>"+
+    return '<div class="card"><h2>'+(br==="oro"?"Liga Oro · puestos 1 al 8":"Liga Plata · puestos 9 al 14")+"</h2><div class=br>"+
       fases.map(([f,t])=>{
         let ms=KO.filter(m=>m.br===br&&m.fase===f);
         if(!ms.length)return"";
@@ -274,12 +274,12 @@ function vCuadro(){
           h+='<div class="brrow'+(f==="puestos"&&i===0?" final":"")+'">'+ms.slice(i,i+2).map(tieHTML).join("")+"</div>";
         return h}).join("")+
       "</div></div>"};
-  return b("oro")+b("plata")+'<div class="banner">Nadie queda eliminado: los que pierden siguen jugando y cada partido de la última ronda decide dos puestos. El pase sin jugar de Plata es para el mejor de sus 7 equipos por puntos por partido. En eliminatorias no puede quedar empate: si llega el final del tiempo igualado, se juega punto de oro.</div>';
+  return b("oro")+b("plata")+'<div class="banner">Nadie queda eliminado: los que pierden siguen jugando y cada partido de la última ronda decide dos puestos. El pase sin jugar de Plata es para el mejor de sus 6 equipos por puntos por partido. En eliminatorias no puede quedar empate: si llega el final del tiempo igualado, se juega punto de oro.</div>';
 }
 function vPuestos(){
   const ms=KO.filter(m=>m.pr).sort((x,y)=>x.pr[0]-y.pr[0]);
   const filas=ms.map(m=>{
-    const r=res[m.id],s=sides(m);if(wo(m)){const re=s.h.vac?s.a:s.h;return '<tr><td class=pos>'+m.pr[0]+'</td><td class=team>'+esc(re.name)+"</td></tr>"}
+    const r=res[m.id],s=sides(m);if(wo(m)){if(s.h.vac&&s.a.vac)return"";const re=s.h.vac?s.a:s.h;return '<tr><td class=pos>'+m.pr[0]+'</td><td class=team>'+esc(re.name)+"</td></tr>"}
     if(r&&r.h!==r.a){
       const g=r.h>r.a?s.h:s.a,pd=r.h>r.a?s.a:s.h;
       return '<tr><td class=pos>'+m.pr[0]+'</td><td class=team>'+esc(g.name)+"</td></tr>"+
@@ -291,7 +291,7 @@ function vPuestos(){
   });
   const faltan=ms.filter(m=>!wo(m)&&(!res[m.id]||res[m.id].h===res[m.id].a)).length;
   return '<div class="card"><h2>Clasificación final</h2><table class=cl><tbody>'+filas.join("")+"</tbody></table>"+
-    '<div class="legend">'+(faltan?"Quedan "+faltan+" partidos por jugar. Mientras no se juegan, los dos equipos que se disputan esos puestos aparecen juntos.":"Clasificación definitiva del 1 al 15.")+"</div></div>"+
+    '<div class="legend">'+(faltan?"Quedan "+faltan+" partidos por jugar. Mientras no se juegan, los dos equipos que se disputan esos puestos aparecen juntos.":"Clasificación definitiva del 1 al 14.")+"</div></div>"+
     (faltan?"":vPodio());
 }
 function vInfo(){
@@ -307,8 +307,8 @@ function vInfo(){
     "<li>Desempates: enfrentamiento directo, diferencia de puntos a favor/en contra, mayor número de puntos anotados y, si persiste, sorteo.</li></ul>"+
     "<h3>Formato</h3><ul>"+
     "<li>Los equipos juegan entre 5 y 7 partidos, según el grupo y el cuadro.</li>"+
-    "<li>Nadie queda eliminado. Los 15 equipos pasan a cuadro: 1.\u00ba y 2.\u00ba de cada grupo a la Liga Oro y el resto a la Liga Plata.</li>"+"<li>El grupo D tiene 3 equipos y juega a doble vuelta: 4 partidos cada uno.</li>"+
-    "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 15 equipos del 1 al 15.</li>"+"<li>En la Liga Plata faltan 3 partidos por el equipo que no juega: tres equipos pasan de ronda sin jugar.</li>"+"<li>El pase directo de Plata se lo lleva el mejor de sus 7 equipos por puntos por partido (puntos de clasificación entre partidos jugados) y, si hay empate, por diferencia de puntos (anotados menos encajados).</li></ul>"+
+    "<li>Nadie queda eliminado. los 14 equipos pasan a cuadro: 1.\u00ba y 2.\u00ba de cada grupo a la Liga Oro y el resto a la Liga Plata.</li>"+"<li>Los grupos A y D tienen 3 equipos y juegan a doble vuelta.</li>"+
+    "<li>Quien pierde sigue jugando por los puestos de abajo, hasta ordenar a los 14 equipos del 1 al 14.</li>"+"<li>En la Liga Plata hay menos equipos que huecos: dos equipos pasan de ronda sin jugar y algunos cruces no llegan a disputarse.</li>"+"<li>El pase directo de Plata se lo lleva el mejor de sus 6 equipos por puntos por partido (puntos de clasificación entre partidos jugados) y, si hay empate, por diferencia de puntos (anotados menos encajados).</li></ul>"+
     "<h3>Horarios</h3><ul>"+
     "<li>Presentación e inscripción: 09:00. Calentamiento general: 09:20–09:30. Inicio: 09:30.</li>"+
     "<li>Final del torneo: 13:30.</li></ul>"+
